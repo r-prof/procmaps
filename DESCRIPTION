@@ -31,6 +31,6 @@ Suggests:
     covr,
     testthat,
     tibble
-Config/roxygen2/version: 8.1.1.9000
+Config/roxygen2/version: 8.1.2.9000
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
