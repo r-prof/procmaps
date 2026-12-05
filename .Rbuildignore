@@ -12,3 +12,5 @@
 ^\.ccache$
 ^README-fixtures$
 ^index\.md$
+^\.clang-format$
+^\.clang-format-ignore$
