@@ -1,7 +1,7 @@
 Package: procmaps
 Title: Portable Address Space Mapping
-Version: 0.0.5.9044
-Date: 2026-11-28
+Version: 0.0.5.9045
+Date: 2026-12-03
 Authors@R: c(
     person("Kirill", "Müller", , "kirill@cynkra.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-1416-3412")),
@@ -31,6 +31,6 @@ Suggests:
     covr,
     testthat,
     tibble
-Config/roxygen2/version: 8.1.1.9000
+Config/roxygen2/version: 8.1.2.9000
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
