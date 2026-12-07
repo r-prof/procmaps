@@ -26,7 +26,7 @@ procmaps aims to:
 - Give the same answer on every major platform, including those that have no `/proc/self/maps`,
   by way of the bundled gperftools code.
 - Install anywhere without setup: no `./configure` step, no `SystemRequirements`, and no package that must be imported.
-- Stay small enough to depend on: two exported functions, `procmap_get()` and `path_is_libr()`.
+- Stay small enough to depend on: two exported functions, [`procmap_get()`](https://r-prof.github.io/procmaps/reference/procmap_get.html) and [`path_is_libr()`](https://r-prof.github.io/procmaps/reference/path_is_libr.html).
 
 It is explicitly not trying to:
 
@@ -34,7 +34,7 @@ It is explicitly not trying to:
 - Turn an address into a function name or a source location.
   It reports the region an instruction pointer falls into, and the file mapped there.
 - Take the backtrace or the profile that produced those instruction pointers in the first place.
-- Interpret the map beyond `path_is_libr()`, which matches the basename of R's own library.
+- Interpret the map beyond [`path_is_libr()`](https://r-prof.github.io/procmaps/reference/path_is_libr.html), which matches the basename of R's own library.
 - Require tibble: it is used when installed, and `as_tibble = FALSE` always returns a plain data frame.
 
 ## Installation
