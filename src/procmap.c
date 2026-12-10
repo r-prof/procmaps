@@ -2,10 +2,22 @@
 #include <R.h>
 #include <Rinternals.h>
 
-typedef void (*populate_callback) (void *data, int row, int col, int total_rows, const char*);
+typedef void (*populate_callback)(
+  void* data,
+  int row,
+  int col,
+  int total_rows,
+  const char*
+);
 void PopulateProcSelfMapsDf(populate_callback cb, void* data);
 
-void populate_callback_df(void *data, int row, int col, int total_rows, const char* value) {
+void populate_callback_df(
+  void* data,
+  int row,
+  int col,
+  int total_rows,
+  const char* value
+) {
   SEXP df = (SEXP)data;
 
   SEXP col_data = VECTOR_ELT(df, col);
