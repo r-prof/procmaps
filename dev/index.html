@@ -33,7 +33,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">procmaps</a>
-        <span class="version label label-danger" data-toggle="tooltip" data-placement="bottom" title="In-development version">0.0.5.9043</span>
+        <span class="version label label-danger" data-toggle="tooltip" data-placement="bottom" title="In-development version">0.0.5.9045</span>
       </span>
     </div>
 
@@ -71,6 +71,25 @@
 <!-- badges: start -->
 
 <p>The goal of procmaps is to help determine which library or other region is mapped to a specific address of a process. It is the equivalent of <code>/proc/self/maps</code> as a data frame, and is designed to work on all major platforms.</p>
+<div class="section level2">
+<h2 id="goals-and-non-goals">Goals and non-goals<a class="anchor" aria-label="anchor" href="#goals-and-non-goals"></a>
+</h2>
+<p>procmaps aims to:</p>
+<ul>
+<li>Return the address space map of the running process as a data frame, one row per mapped region, with the columns <code>/proc/self/maps</code> exposes: <code>from</code>, <code>to</code>, <code>perms</code>, <code>offset</code>, <code>inode</code> and <code>pathname</code>.</li>
+<li>Give the same answer on every major platform, including those that have no <code>/proc/self/maps</code>, by way of the bundled gperftools code.</li>
+<li>Install anywhere without setup: no <code>./configure</code> step, no <code>SystemRequirements</code>, and no package that must be imported.</li>
+<li>Stay small enough to depend on: two exported functions, <code><a href="reference/procmap_get.html">procmap_get()</a></code> and <code><a href="reference/path_is_libr.html">path_is_libr()</a></code>.</li>
+</ul>
+<p>It is explicitly not trying to:</p>
+<ul>
+<li>Map any process other than the one that calls it.</li>
+<li>Turn an address into a function name or a source location. It reports the region an instruction pointer falls into, and the file mapped there.</li>
+<li>Take the backtrace or the profile that produced those instruction pointers in the first place.</li>
+<li>Interpret the map beyond <code><a href="reference/path_is_libr.html">path_is_libr()</a></code>, which matches the basename of R’s own library.</li>
+<li>Require tibble: it is used when installed, and <code>as_tibble = FALSE</code> always returns a plain data frame.</li>
+</ul>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
