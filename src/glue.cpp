@@ -6,6 +6,7 @@
 #include <exception>
 #include <memory>
 #include <stdexcept>
+#include <cstring>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,6 +21,11 @@
   va_start(args, format);
   vsnprintf(message, sizeof(message), format, args);
   va_end(args);
+  // The messages in gperftools end with a newline.
+  size_t len = std::strlen(message);
+  if (len > 0 && message[len - 1] == '\n') {
+    message[len - 1] = '\0';
+  }
   throw std::runtime_error(message);
 }
 

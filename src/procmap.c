@@ -23,6 +23,7 @@ static SEXP maps_to_df(void* data) {
 }
 
 static void free_maps(void* data, Rboolean jump) {
+  (void)jump;
   ProcSelfMapsFree((ProcSelfMaps*)data);
 }
 

@@ -42,7 +42,7 @@ test_that("addresses are 16 hex digits long", {
   expect_equal(grepl("[0-9a-f]{16}", map$to), rep(TRUE, nrow(map)))
 })
 
-test_that("columns are complete if the memory map changes between calls", {
+test_that("columns have equal lengths and addresses over repeated calls", {
   blocks <- list()
   for (i in 1:20) {
     # Large vectors are mapped separately
