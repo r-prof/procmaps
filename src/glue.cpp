@@ -1,52 +1,55 @@
 #define __STDC_FORMAT_MACROS
 #include <inttypes.h>
+#include <stdarg.h>
+#include <stdio.h>
 
-extern "C" {
-extern void Rf_error(const char* str, ...);
+#include <exception>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "procmap.h"
+
+// Called by the CHECK_*() macros in gperftools.
+// Throws instead of calling Rf_error(), so that destructors run.
+[[noreturn]] void glue_abort_msg(const char* format, ...) {
+  char message[256];
+  va_list args;
+  va_start(args, format);
+  vsnprintf(message, sizeof(message), format, args);
+  va_end(args);
+  throw std::runtime_error(message);
 }
-
-void glue_abort() {
-  Rf_error("Fatal error in gperftools");
-}
-
-#define glue_abort_msg Rf_error
 
 #include "vendor/gperftools/src/base/sysinfo.cc"
 
-extern "C" {
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char*
-);
-void PopulateProcSelfMapsDf(populate_callback cb, void* data) {
+struct ProcSelfMaps {
+  struct Row {
+    std::string values[PROC_SELF_MAPS_COLS];
+  };
+  std::vector<Row> rows;
+};
+
+static void ReadRows(std::vector<ProcSelfMaps::Row>& rows) {
   ProcMapsIterator::Buffer iterbuf;
-
-  int total_rows = 0;
-  {
-    ProcMapsIterator it(0, &iterbuf);  // 0 means "current pid"
-
-    while (it.Next(NULL, NULL, NULL, NULL, NULL, NULL)) {
-      ++total_rows;
-    }
-  }
+  ProcMapsIterator it(0, &iterbuf);  // 0 means "current pid"
 
   uint64 start, end, offset;
   int64 inode;
+  // Only valid until the next call to it.Next()
   char *flags, *filename;
-  int row = 0;
 
-  ProcMapsIterator it(0, &iterbuf);  // 0 means "current pid"
   while (it.Next(&start, &end, &flags, &offset, &inode, &filename)) {
-    char buffer[17];
+    ProcSelfMaps::Row row;
+    char buffer[32];
 
     snprintf(buffer, sizeof(buffer), "%016" PRIx64, start);
-    cb(data, row, 0, total_rows, buffer);
+    row.values[0] = buffer;
 
     snprintf(buffer, sizeof(buffer), "%016" PRIx64, end);
-    cb(data, row, 1, total_rows, buffer);
+    row.values[1] = buffer;
 
     // We assume 'flags' looks like 'rwxp' or 'rwx'.
     char r = (flags && flags[0] == 'r') ? 'r' : '-';
@@ -57,17 +60,43 @@ void PopulateProcSelfMapsDf(populate_callback cb, void* data) {
                ? '-'
                : 'p';
     snprintf(buffer, sizeof(buffer), "%c%c%c%c", r, w, x, p);
-    cb(data, row, 2, total_rows, buffer);
+    row.values[2] = buffer;
 
     snprintf(buffer, sizeof(buffer), "%08" PRIx64, offset);
-    cb(data, row, 3, total_rows, buffer);
+    row.values[3] = buffer;
 
     snprintf(buffer, sizeof(buffer), "%" PRId64, inode);
-    cb(data, row, 4, total_rows, buffer);
+    row.values[4] = buffer;
 
-    cb(data, row, 5, total_rows, filename);
+    row.values[5] = filename ? filename : "";
 
-    ++row;
+    rows.push_back(std::move(row));
   }
+}
+
+extern "C" {
+ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size) {
+  try {
+    std::unique_ptr<ProcSelfMaps> maps(new ProcSelfMaps);
+    ReadRows(maps->rows);
+    return maps.release();
+  } catch (const std::exception& e) {
+    snprintf(error, error_size, "%s", e.what());
+  } catch (...) {
+    snprintf(error, error_size, "Unknown C++ exception");
+  }
+  return NULL;
+}
+
+size_t ProcSelfMapsRows(const ProcSelfMaps* maps) {
+  return maps->rows.size();
+}
+
+const char* ProcSelfMapsValue(const ProcSelfMaps* maps, size_t row, int col) {
+  return maps->rows[row].values[col].c_str();
+}
+
+void ProcSelfMapsFree(ProcSelfMaps* maps) {
+  delete maps;
 }
 }
