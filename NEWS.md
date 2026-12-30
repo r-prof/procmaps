@@ -1,6 +1,6 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# procmaps 0.0.6 (2027-01-11)
+# procmaps 0.0.6 (2027-01-07)
 
 ## Bug fixes
 
