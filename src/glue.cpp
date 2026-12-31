@@ -40,7 +40,7 @@ void PopulateProcSelfMapsDf(populate_callback cb, void* data) {
 
   ProcMapsIterator it(0, &iterbuf);  // 0 means "current pid"
   while (it.Next(&start, &end, &flags, &offset, &inode, &filename)) {
-    char buffer[17];
+    char buffer[32];
 
     snprintf(buffer, sizeof(buffer), "%016" PRIx64, start);
     cb(data, row, 0, total_rows, buffer);
