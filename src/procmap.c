@@ -9,12 +9,15 @@ typedef void (*populate_callback)(
   int total_rows,
   const char*
 );
-// Returns 0 on failure, with a message in `error`.
-int PopulateProcSelfMapsDf(
+
+typedef struct ProcSelfMaps ProcSelfMaps;
+// Returns NULL on failure, with a message in `error`.
+ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size);
+void ProcSelfMapsFree(ProcSelfMaps* maps);
+void PopulateProcSelfMapsDf(
+  const ProcSelfMaps* maps,
   populate_callback cb,
-  void* data,
-  char* error,
-  size_t error_size
+  void* data
 );
 
 void populate_callback_df(
@@ -35,19 +38,32 @@ void populate_callback_df(
   SET_STRING_ELT(col_data, row, Rf_mkChar(value));
 }
 
+static SEXP maps_to_df(void* data) {
+  const ProcSelfMaps* maps = (const ProcSelfMaps*)data;
+  SEXP df = PROTECT(Rf_allocVector(VECSXP, 6));
+  PopulateProcSelfMapsDf(maps, populate_callback_df, (void*)df);
+  UNPROTECT(1);
+  return df;
+}
+
+static void free_maps(void* data, Rboolean jump) {
+  (void)jump;
+  ProcSelfMapsFree((ProcSelfMaps*)data);
+}
+
 SEXP procmaps_procmap_get_df(void) {
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  // Allocated up front: nothing between reading the map
+  // and R_UnwindProtect() may raise an R error.
+  SEXP cont = PROTECT(R_MakeUnwindCont());
 
   char error[256];
-  if (!PopulateProcSelfMapsDf(
-        populate_callback_df,
-        (void*)out,
-        error,
-        sizeof(error)
-      )) {
+  ProcSelfMaps* maps = ProcSelfMapsRead(error, sizeof(error));
+  if (maps == NULL) {
     Rf_error("Failed to read the memory map: %s", error);
   }
 
+  // Frees the maps also if an allocation in maps_to_df() fails
+  SEXP out = R_UnwindProtect(maps_to_df, maps, free_maps, maps, cont);
   UNPROTECT(1);
   return out;
 }
