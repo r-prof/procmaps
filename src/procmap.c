@@ -4,36 +4,20 @@
 
 #include "procmap.h"
 
-void populate_callback_df(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char* value
-) {
-  SEXP df = (SEXP)data;
-
-  SEXP col_data = VECTOR_ELT(df, col);
-  if (col_data == R_NilValue) {
-    col_data = Rf_allocVector(STRSXP, (R_xlen_t)total_rows);
-    SET_VECTOR_ELT(df, col, col_data);
-  }
-
-  SET_STRING_ELT(col_data, row, Rf_mkChar(value));
-}
-
 static SEXP maps_to_df(void* data) {
   const ProcSelfMaps* maps = (const ProcSelfMaps*)data;
-  SEXP df = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
-  PopulateProcSelfMapsDf(maps, populate_callback_df, (void*)df);
+  R_xlen_t rows = (R_xlen_t)ProcSelfMapsRows(maps);
 
-  // The callback allocates the columns, but is not called without regions
+  SEXP df = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
   for (int col = 0; col < PROC_SELF_MAPS_COLS; ++col) {
-    if (VECTOR_ELT(df, col) == R_NilValue) {
-      SET_VECTOR_ELT(df, col, Rf_allocVector(STRSXP, 0));
+    SEXP col_data = Rf_allocVector(STRSXP, rows);
+    // Protects col_data
+    SET_VECTOR_ELT(df, col, col_data);
+    for (R_xlen_t row = 0; row < rows; ++row) {
+      const char* value = ProcSelfMapsValue(maps, (size_t)row, col);
+      SET_STRING_ELT(col_data, row, Rf_mkChar(value));
     }
   }
-
   UNPROTECT(1);
   return df;
 }

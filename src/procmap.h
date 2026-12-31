@@ -16,25 +16,12 @@ typedef struct ProcSelfMaps ProcSelfMaps;
 // Reads the map in one pass.
 // Returns NULL on failure, with a message in `error`.
 ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size);
+size_t ProcSelfMapsRows(const ProcSelfMaps* maps);
+// `row` must be below `ProcSelfMapsRows()`, and `col` below
+// `PROC_SELF_MAPS_COLS`.
+// The result is valid until `maps` is freed.
+const char* ProcSelfMapsValue(const ProcSelfMaps* maps, size_t row, int col);
 void ProcSelfMapsFree(ProcSelfMaps* maps);
-
-// Receives a single value of the memory map.
-// `value` is valid only during the call.
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char* value
-);
-
-// Calls `cb` for each value in `maps`, row by row, and passes on `data`.
-// The callback may raise an R error, which does not free `maps`.
-void PopulateProcSelfMapsDf(
-  const ProcSelfMaps* maps,
-  populate_callback cb,
-  void* data
-);
 
 #ifdef __cplusplus
 }
