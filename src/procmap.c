@@ -10,10 +10,6 @@ static SEXP maps_to_df(void* data) {
 
   SEXP df = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
   for (int col = 0; col < PROC_SELF_MAPS_COLS; ++col) {
-    // The columns stay NULL if there are no regions
-    if (rows == 0) {
-      continue;
-    }
     SEXP col_data = Rf_allocVector(STRSXP, rows);
     // Protects col_data
     SET_VECTOR_ELT(df, col, col_data);
