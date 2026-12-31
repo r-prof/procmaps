@@ -10,7 +10,7 @@ extern "C" {
 #define PROC_SELF_MAPS_COLS 6
 
 // A copy of the memory map of the current process, owned by C++.
-// None of these functions lets a C++ exception escape.
+// None of these functions calls the R API or lets a C++ exception escape.
 typedef struct ProcSelfMaps ProcSelfMaps;
 
 // Reads the map in one pass.
