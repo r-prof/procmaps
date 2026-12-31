@@ -11,6 +11,8 @@
 #include <utility>
 #include <vector>
 
+#include "procmap.h"
+
 // Called by the CHECK_*() macros in gperftools.
 // Throws instead of calling Rf_error(), so that destructors run.
 // Unused on platforms where the iterator has no checks, such as macOS.
@@ -32,7 +34,7 @@
 
 struct ProcSelfMaps {
   struct Row {
-    std::string values[6];
+    std::string values[PROC_SELF_MAPS_COLS];
   };
   std::vector<Row> rows;
 };
@@ -80,13 +82,6 @@ static void ReadRows(std::vector<ProcSelfMaps::Row>& rows) {
 }
 
 extern "C" {
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char*
-);
 ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size) {
   try {
     std::unique_ptr<ProcSelfMaps> maps(new ProcSelfMaps);
@@ -100,21 +95,15 @@ ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size) {
   return NULL;
 }
 
-void ProcSelfMapsFree(ProcSelfMaps* maps) {
-  delete maps;
+size_t ProcSelfMapsRows(const ProcSelfMaps* maps) {
+  return maps->rows.size();
 }
 
-// The callback may jump, keep objects with destructors out of this function
-void PopulateProcSelfMapsDf(
-  const ProcSelfMaps* maps,
-  populate_callback cb,
-  void* data
-) {
-  int total_rows = (int)maps->rows.size();
-  for (int row = 0; row < total_rows; ++row) {
-    for (int col = 0; col < 6; ++col) {
-      cb(data, row, col, total_rows, maps->rows[row].values[col].c_str());
-    }
-  }
+const char* ProcSelfMapsValue(const ProcSelfMaps* maps, size_t row, int col) {
+  return maps->rows[row].values[col].c_str();
+}
+
+void ProcSelfMapsFree(ProcSelfMaps* maps) {
+  delete maps;
 }
 }

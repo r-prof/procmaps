@@ -2,4 +2,5 @@ PKG_CPPFLAGS=-Ivendor/gperftools/src
 
 all: $(SHLIB)
 
-glue.o: vendor/gperftools/src/base/sysinfo.cc
+glue.o: procmap.h vendor/gperftools/src/base/sysinfo.cc
+procmap.o: procmap.h

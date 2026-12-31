@@ -2,46 +2,26 @@
 #include <R.h>
 #include <Rinternals.h>
 
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char*
-);
-
-typedef struct ProcSelfMaps ProcSelfMaps;
-// Returns NULL on failure, with a message in `error`.
-ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size);
-void ProcSelfMapsFree(ProcSelfMaps* maps);
-void PopulateProcSelfMapsDf(
-  const ProcSelfMaps* maps,
-  populate_callback cb,
-  void* data
-);
-
-void populate_callback_df(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char* value
-) {
-  SEXP df = (SEXP)data;
-
-  SEXP col_data = VECTOR_ELT(df, col);
-  if (col_data == R_NilValue) {
-    col_data = Rf_allocVector(STRSXP, (R_xlen_t)total_rows);
-    SET_VECTOR_ELT(df, col, col_data);
-  }
-
-  SET_STRING_ELT(col_data, row, Rf_mkChar(value));
-}
+#include "procmap.h"
 
 static SEXP maps_to_df(void* data) {
   const ProcSelfMaps* maps = (const ProcSelfMaps*)data;
-  SEXP df = PROTECT(Rf_allocVector(VECSXP, 6));
-  PopulateProcSelfMapsDf(maps, populate_callback_df, (void*)df);
+  R_xlen_t rows = (R_xlen_t)ProcSelfMapsRows(maps);
+
+  SEXP df = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
+  for (int col = 0; col < PROC_SELF_MAPS_COLS; ++col) {
+    // The columns stay NULL if there are no regions
+    if (rows == 0) {
+      continue;
+    }
+    SEXP col_data = Rf_allocVector(STRSXP, rows);
+    // Protects col_data
+    SET_VECTOR_ELT(df, col, col_data);
+    for (R_xlen_t row = 0; row < rows; ++row) {
+      const char* value = ProcSelfMapsValue(maps, (size_t)row, col);
+      SET_STRING_ELT(col_data, row, Rf_mkChar(value));
+    }
+  }
   UNPROTECT(1);
   return df;
 }
