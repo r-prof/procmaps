@@ -1,6 +1,8 @@
 #define __STDC_FORMAT_MACROS
 #include <inttypes.h>
 
+#include "procmap.h"
+
 extern "C" {
 extern void Rf_error(const char* str, ...);
 }
@@ -14,13 +16,6 @@ void glue_abort() {
 #include "vendor/gperftools/src/base/sysinfo.cc"
 
 extern "C" {
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char*
-);
 void PopulateProcSelfMapsDf(populate_callback cb, void* data) {
   ProcMapsIterator::Buffer iterbuf;
 
