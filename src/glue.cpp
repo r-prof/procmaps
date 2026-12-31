@@ -1,22 +1,32 @@
 #define __STDC_FORMAT_MACROS
 #include <inttypes.h>
+#include <stdarg.h>
 #include <stdio.h>
 
 #include <exception>
 #include <memory>
+#include <stdexcept>
+#include <cstring>
 #include <string>
 #include <utility>
 #include <vector>
 
-extern "C" {
-extern void Rf_error(const char* str, ...);
+// Called by the CHECK_*() macros in gperftools.
+// Throws instead of calling Rf_error(), so that destructors run.
+// Unused on platforms where the iterator has no checks, such as macOS.
+[[noreturn, gnu::unused]] static void glue_abort_msg(const char* format, ...) {
+  char message[256];
+  va_list args;
+  va_start(args, format);
+  vsnprintf(message, sizeof(message), format, args);
+  va_end(args);
+  // The messages in gperftools end with a newline.
+  size_t len = std::strlen(message);
+  if (len > 0 && message[len - 1] == '\n') {
+    message[len - 1] = '\0';
+  }
+  throw std::runtime_error(message);
 }
-
-void glue_abort() {
-  Rf_error("Fatal error in gperftools");
-}
-
-#define glue_abort_msg Rf_error
 
 #include "vendor/gperftools/src/base/sysinfo.cc"
 
