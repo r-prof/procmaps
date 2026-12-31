@@ -2,14 +2,7 @@
 #include <R.h>
 #include <Rinternals.h>
 
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char*
-);
-void PopulateProcSelfMapsDf(populate_callback cb, void* data);
+#include "procmap.h"
 
 void populate_callback_df(
   void* data,
@@ -30,7 +23,7 @@ void populate_callback_df(
 }
 
 SEXP procmaps_procmap_get_df(void) {
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
   PopulateProcSelfMapsDf(populate_callback_df, (void*)out);
   UNPROTECT(1);
   return out;
