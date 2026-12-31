@@ -25,6 +25,14 @@ void populate_callback_df(
 SEXP procmaps_procmap_get_df(void) {
   SEXP out = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
   PopulateProcSelfMapsDf(populate_callback_df, (void*)out);
+
+  // The callback allocates the columns, but is not called without regions
+  for (int col = 0; col < PROC_SELF_MAPS_COLS; ++col) {
+    if (VECTOR_ELT(out, col) == R_NilValue) {
+      SET_VECTOR_ELT(out, col, Rf_allocVector(STRSXP, 0));
+    }
+  }
+
   UNPROTECT(1);
   return out;
 }
