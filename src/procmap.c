@@ -4,7 +4,8 @@
 
 #include "procmap.h"
 
-static SEXP maps_to_df(const ProcSelfMaps* maps) {
+static SEXP maps_to_df(void* data) {
+  const ProcSelfMaps* maps = (const ProcSelfMaps*)data;
   R_xlen_t rows = (R_xlen_t)ProcSelfMapsRows(maps);
 
   SEXP df = PROTECT(Rf_allocVector(VECSXP, PROC_SELF_MAPS_COLS));
@@ -25,14 +26,24 @@ static SEXP maps_to_df(const ProcSelfMaps* maps) {
   return df;
 }
 
+static void free_maps(void* data, Rboolean jump) {
+  (void)jump;
+  ProcSelfMapsFree((ProcSelfMaps*)data);
+}
+
 SEXP procmaps_procmap_get_df(void) {
+  // Allocated up front: nothing between reading the map
+  // and R_UnwindProtect() may raise an R error.
+  SEXP cont = PROTECT(R_MakeUnwindCont());
+
   char error[256];
   ProcSelfMaps* maps = ProcSelfMapsRead(error, sizeof(error));
   if (maps == NULL) {
     Rf_error("Failed to read the memory map: %s", error);
   }
 
-  SEXP out = maps_to_df(maps);
-  ProcSelfMapsFree(maps);
+  // Frees the maps also if an allocation in maps_to_df() fails
+  SEXP out = R_UnwindProtect(maps_to_df, maps, free_maps, maps, cont);
+  UNPROTECT(1);
   return out;
 }
