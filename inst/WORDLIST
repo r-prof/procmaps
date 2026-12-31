@@ -1,5 +1,10 @@
 backtrace
 Codecov
+dylib
+extensibility
+forceSymbols
+gperftools
 Lifecycle
 proc
+README
 tibble
