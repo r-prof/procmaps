@@ -48,7 +48,7 @@ static void ReadRows(std::vector<ProcSelfMaps::Row>& rows) {
 
   while (it.Next(&start, &end, &flags, &offset, &inode, &filename)) {
     ProcSelfMaps::Row row;
-    char buffer[17];
+    char buffer[32];
 
     snprintf(buffer, sizeof(buffer), "%016" PRIx64, start);
     row.values[0] = buffer;
