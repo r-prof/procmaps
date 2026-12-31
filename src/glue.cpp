@@ -72,7 +72,7 @@ static void ReadRows(std::vector<ProcSelfMaps::Row>& rows) {
 }
 
 extern "C" {
-static ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size) {
+ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size) {
   try {
     std::unique_ptr<ProcSelfMaps> maps(new ProcSelfMaps);
     ReadRows(maps->rows);
@@ -85,26 +85,15 @@ static ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size) {
   return NULL;
 }
 
-// The callback may jump, keep objects with destructors out of this function
-int PopulateProcSelfMapsDf(
-  populate_callback cb,
-  void* data,
-  char* error,
-  size_t error_size
-) {
-  ProcSelfMaps* maps = ProcSelfMapsRead(error, error_size);
-  if (maps == NULL) {
-    return 0;
-  }
+size_t ProcSelfMapsRows(const ProcSelfMaps* maps) {
+  return maps->rows.size();
+}
 
-  int total_rows = (int)maps->rows.size();
-  for (int row = 0; row < total_rows; ++row) {
-    for (int col = 0; col < PROC_SELF_MAPS_COLS; ++col) {
-      cb(data, row, col, total_rows, maps->rows[row].values[col].c_str());
-    }
-  }
+const char* ProcSelfMapsValue(const ProcSelfMaps* maps, size_t row, int col) {
+  return maps->rows[row].values[col].c_str();
+}
 
+void ProcSelfMapsFree(ProcSelfMaps* maps) {
   delete maps;
-  return 1;
 }
 }

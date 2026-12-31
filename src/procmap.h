@@ -9,26 +9,17 @@ extern "C" {
 
 #define PROC_SELF_MAPS_COLS 6
 
-// Receives a single value of the memory map.
-// `value` is valid only during the call.
-typedef void (*populate_callback)(
-  void* data,
-  int row,
-  int col,
-  int total_rows,
-  const char* value
-);
+// A copy of the memory map of the current process, owned by C++.
+// None of these functions lets a C++ exception escape.
+typedef struct ProcSelfMaps ProcSelfMaps;
 
-// Calls `cb` for each value in the memory map of the current process,
-// row by row, and passes on `data`.
-// Reads the map in one pass, before the first call of `cb`.
-// Returns 0 on failure, with a message in `error`, and 1 on success.
-int PopulateProcSelfMapsDf(
-  populate_callback cb,
-  void* data,
-  char* error,
-  size_t error_size
-);
+// Reads the map in one pass.
+// Returns NULL on failure, with a message in `error`.
+ProcSelfMaps* ProcSelfMapsRead(char* error, size_t error_size);
+size_t ProcSelfMapsRows(const ProcSelfMaps* maps);
+// The result is valid until `maps` is freed.
+const char* ProcSelfMapsValue(const ProcSelfMaps* maps, size_t row, int col);
+void ProcSelfMapsFree(ProcSelfMaps* maps);
 
 #ifdef __cplusplus
 }
