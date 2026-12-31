@@ -9,7 +9,13 @@ typedef void (*populate_callback)(
   int total_rows,
   const char*
 );
-void PopulateProcSelfMapsDf(populate_callback cb, void* data);
+// Returns 0 on failure, with a message in `error`.
+int PopulateProcSelfMapsDf(
+  populate_callback cb,
+  void* data,
+  char* error,
+  size_t error_size
+);
 
 void populate_callback_df(
   void* data,
@@ -31,7 +37,17 @@ void populate_callback_df(
 
 SEXP procmaps_procmap_get_df(void) {
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
-  PopulateProcSelfMapsDf(populate_callback_df, (void*)out);
+
+  char error[256];
+  if (!PopulateProcSelfMapsDf(
+        populate_callback_df,
+        (void*)out,
+        error,
+        sizeof(error)
+      )) {
+    Rf_error("Failed to read the memory map: %s", error);
+  }
+
   UNPROTECT(1);
   return out;
 }

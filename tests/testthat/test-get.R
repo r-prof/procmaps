@@ -41,3 +41,18 @@ test_that("addresses are 16 hex digits long", {
   expect_equal(grepl("[0-9a-f]{16}", map$from), rep(TRUE, nrow(map)))
   expect_equal(grepl("[0-9a-f]{16}", map$to), rep(TRUE, nrow(map)))
 })
+
+test_that("repeated calls give equal column lengths and non-empty addresses", {
+  blocks <- list()
+  for (i in 1:20) {
+    # Large vectors are mapped separately
+    blocks[[i]] <- numeric(1e5)
+    data <- .Call(procmaps_c_procmap_get_df)
+
+    expect_length(data, 6)
+    expect_equal(lengths(data), rep(length(data[[1]]), 6))
+    expect_gt(length(data[[1]]), 0)
+    expect_true(all(nzchar(data[[1]])))
+    expect_true(all(nzchar(data[[2]])))
+  }
+})
